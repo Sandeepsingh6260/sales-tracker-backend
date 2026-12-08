@@ -78,10 +78,11 @@ public class AuthController {
         User user = userRepository.findByEmailWithCompanyAndRoles(request.getEmail())
                 .orElseGet(() -> userRepository.findByEmail(request.getEmail()).orElseThrow());
 
-        if (!"ACTIVE".equals(user.getStatus())) {
+        String userStatus = user.getStatus() != null ? user.getStatus() : "ACTIVE";
+        if (!"ACTIVE".equalsIgnoreCase(userStatus)) {
             return ResponseEntity.badRequest().body(Map.of("error", "Your account is inactive. Contact admin."));
         }
-        if (user.getCompany() != null && !"ACTIVE".equals(user.getCompany().getStatus())) {
+        if (user.getCompany() != null && !"ACTIVE".equalsIgnoreCase(user.getCompany().getStatus())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Your company is inactive. Contact super admin."));
         }
 
