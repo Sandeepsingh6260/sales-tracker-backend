@@ -128,6 +128,7 @@ public class CompanyServiceImpl implements CompanyService {
         admin.setEmail(request.getEmail());
         admin.setPassword(passwordEncoder.encode(request.getPassword()));
         admin.setPhone(request.getPhone());
+        admin.setStatus("ACTIVE");
 
         Role adminRole = roleRepository.findByCompanyIdAndRoleName(companyId, "COMPANY_ADMIN")
                 .orElseThrow(() -> new RuntimeException("COMPANY_ADMIN role not found"));

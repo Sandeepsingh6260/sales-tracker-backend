@@ -26,6 +26,8 @@ public class DealController {
     private DealRepository dealRepository;
     @Autowired
     private LeadRepository leadRepository;
+    @Autowired
+    private com.dollop.app.repository.UserRepository userRepository;
     
     
     @PostMapping
@@ -42,7 +44,14 @@ public class DealController {
             throw new RuntimeException("This lead has already been converted to a deal.");
         }
         
-        request.setAssignedToId(lead.getAssignedTo() != null ? lead.getAssignedTo().getId() : null);
+        if (lead.getAssignedTo() != null) {
+            request.setAssignedToId(lead.getAssignedTo().getId());
+        } else if (request.getAssignedToId() == null) {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null) {
+                userRepository.findByEmail(auth.getName()).ifPresent(u -> request.setAssignedToId(u.getId()));
+            }
+        }
         
         return ResponseEntity.status(HttpStatus.CREATED).body(dealService.createDeal(request));
     }

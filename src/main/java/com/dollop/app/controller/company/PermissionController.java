@@ -12,6 +12,7 @@ import java.util.List;
 @RequestMapping("/api/permissions")
 @CrossOrigin(origins = "http://localhost:3000")
 public class PermissionController {
+    
     @Autowired
     private PermissionRepository permissionRepository;
 
